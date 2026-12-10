@@ -15,7 +15,13 @@ jobs:
       - name: Setup MATLAB
         uses: matlab-actions/setup-matlab@v2
 
-      - name: Run MATLAB command
+      - name: Run verification script
         uses: matlab-actions/run-command@v2
         with:
-          command: addpath(genpath('src')); disp('MATLAB ready!');
+          command: run('src/experiments/verify_denoising.m')
+
+      - name: Upload results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: matlab-denoising-results
+          path: results/
