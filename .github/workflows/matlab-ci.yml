@@ -14,6 +14,9 @@ jobs:
 
       - name: Setup MATLAB
         uses: matlab-actions/setup-matlab@v2
+        with:
+          add-ons: |
+            Image Processing Toolboxname: Setup MATLAB
 
       - name: Run verification script
         uses: matlab-actions/run-command@v2
