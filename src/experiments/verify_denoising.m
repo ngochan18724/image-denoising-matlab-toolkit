@@ -10,12 +10,23 @@ if ~exist(outDir, 'dir')
     mkdir(outDir);
 end
 
-% Tạo ảnh mẫu tổng hợp 256x256 (có vùng nền, khối hình học, biên sắc nét & gradient)
-[X, Y] = meshgrid(1:256, 1:256);
-imgDouble = 128 + 40 * sin(2*pi*X/64) .* cos(2*pi*Y/64);
-imgDouble(50:180, 50:140) = 210;
-imgDouble(110:220, 120:210) = 45;
-refImg = uint8(min(max(imgDouble, 0), 255));
+imgPath = fullfile(repoRoot, 'assets', 'sample_test.png');
+if exist(imgPath, 'file') == 2
+    refImg = imread(imgPath);
+    if size(refImg, 3) == 3
+        % Chuyển sang ảnh xám 2D nếu là ảnh RGB để đồng bộ với các hàm lọc hiện tại
+        refImg = uint8(0.2989 * double(refImg(:, :, 1)) + ...
+                       0.5870 * double(refImg(:, :, 2)) + ...
+                       0.1140 * double(refImg(:, :, 3)));
+    end
+else
+    % Dự phòng nếu chưa có file ảnh trong assets/
+    [X, Y] = meshgrid(1:256, 1:256);
+    imgDouble = 128 + 40 * sin(2*pi*X/64) .* cos(2*pi*Y/64);
+    imgDouble(50:180, 50:140) = 210;
+    imgDouble(110:220, 120:210) = 45;
+    refImg = uint8(min(max(imgDouble, 0), 255));
+end
 
 % Thêm nhiễu
 noisyGauss = add_noise(refImg, 'gaussian', 0.02);
