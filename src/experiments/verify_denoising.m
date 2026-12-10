@@ -10,8 +10,12 @@ if ~exist(outDir, 'dir')
     mkdir(outDir);
 end
 
-% Ảnh mẫu chuẩn có sẵn trong MATLAB
-refImg = imread('cameraman.tif');
+% Tạo ảnh mẫu tổng hợp 256x256 (có vùng nền, khối hình học, biên sắc nét & gradient)
+[X, Y] = meshgrid(1:256, 1:256);
+imgDouble = 128 + 40 * sin(2*pi*X/64) .* cos(2*pi*Y/64);
+imgDouble(50:180, 50:140) = 210;
+imgDouble(110:220, 120:210) = 45;
+refImg = uint8(min(max(imgDouble, 0), 255));
 
 % Thêm nhiễu
 noisyGauss = add_noise(refImg, 'gaussian', 0.02);
