@@ -1,5 +1,5 @@
 function filteredImg = filter_fir(img, cutoffFreq, filterOrder)
-% FILTER_FIR Lọc thông thấp FIR 2D tách trục (tự dự phòng nếu thiếu Signal Processing Toolbox)
+% FILTER_FIR Lọc thông thấp FIR 2D tách trục (thuần MATLAB, không phụ thuộc toolbox)
 if nargin < 2 || isempty(cutoffFreq)
     cutoffFreq = 0.25; % Tần số cắt chuẩn hóa (0 < fc < 1, với 1 là Nyquist)
 end
@@ -16,12 +16,11 @@ filterOrder = max(round(double(filterOrder)), 1);
 if exist('fir1', 'file') == 2
     h1D = fir1(filterOrder, cutoffFreq, 'low');
 else
-    % Fallback thiết kế FIR low-pass 1D bằng cửa sổ Hann + sinc chuẩn hóa
-    % cutoffFreq chuẩn hóa theo Nyquist (0..1) -> tần số tương đối chu kỳ/mẫu là cutoffFreq / 2
+    % Thiết kế FIR low-pass 1D bằng cửa sổ Hann + sinc chuẩn hóa
     fcNorm = cutoffFreq / 2;
     n = 0:filterOrder;
     m = n - filterOrder / 2;
-    hSinc = 2 * fcNorm * sinc(2 * fcNorm * m);
+    hSinc = 2 * fcNorm * sinc_fallback(2 * fcNorm * m);
     wHann = 0.5 - 0.5 * cos(2 * pi * n / filterOrder);
     h1D = hSinc .* wHann;
     s = sum(h1D);
@@ -33,7 +32,6 @@ else
 end
 
 imgDouble = double(img);
-% Lọc theo hàng rồi theo cột với đệm biên gần nhất (replicate)
 padLen = floor(length(h1D) / 2);
 paddedRow = padarray_fallback(imgDouble, [0, padLen]);
 tmpRow = conv2(paddedRow, h1D, 'valid');
@@ -46,6 +44,14 @@ if isa(img, 'uint8')
 else
     filteredImg = cast(min(max(outDouble, 0), max(imgDouble(:))), class(img));
 end
+end
+
+function y = sinc_fallback(x)
+% Normalized sinc: sin(pi*x)/(pi*x), bằng 1 khi x == 0
+pix = pi * x;
+y = ones(size(x));
+nz = abs(x) > eps;
+y(nz) = sin(pix(nz)) ./ pix(nz);
 end
 
 function out = padarray_fallback(x, padSize)
