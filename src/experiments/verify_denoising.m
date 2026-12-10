@@ -11,16 +11,25 @@ if ~exist(outDir, 'dir')
 end
 
 imgPath = fullfile(repoRoot, 'assets', 'sample_test.png');
+refImg = [];
 if exist(imgPath, 'file') == 2
-    refImg = imread(imgPath);
-    if size(refImg, 3) == 3
-        % Chuyển sang ảnh xám 2D nếu là ảnh RGB để đồng bộ với các hàm lọc hiện tại
-        refImg = uint8(0.2989 * double(refImg(:, :, 1)) + ...
-                       0.5870 * double(refImg(:, :, 2)) + ...
-                       0.1140 * double(refImg(:, :, 3)));
+    try
+        tmpImg = imread(imgPath);
+        if ~isempty(tmpImg)
+            if size(tmpImg, 3) == 3
+                refImg = uint8(0.2989 * double(tmpImg(:, :, 1)) + ...
+                               0.5870 * double(tmpImg(:, :, 2)) + ...
+                               0.1140 * double(tmpImg(:, :, 3)));
+            else
+                refImg = tmpImg;
+            end
+        end
+    catch
+        refImg = [];
     end
-else
-    % Dự phòng nếu chưa có file ảnh trong assets/
+end
+
+if isempty(refImg)
     [X, Y] = meshgrid(1:256, 1:256);
     imgDouble = 128 + 40 * sin(2*pi*X/64) .* cos(2*pi*Y/64);
     imgDouble(50:180, 50:140) = 210;
