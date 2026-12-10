@@ -1,0 +1,21 @@
+name: MATLAB Denoising Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  test-matlab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MATLAB
+        uses: matlab-actions/setup-matlab@v2
+
+      - name: Run MATLAB command
+        uses: matlab-actions/run-command@v2
+        with:
+          command: addpath(genpath('src')); disp('MATLAB ready!');
