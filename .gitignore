@@ -1,1 +1,13 @@
+# MATLAB temporary & autosave files
+*.asv
+*.m~
+*.mlapp~
+slprj/
+*_ert_rtw/
 
+# Generated benchmark outputs (bỏ comment nếu muốn tự sinh khi chạy)
+# results/*.csv
+
+# OS files
+.DS_Store
+Thumbs.db
